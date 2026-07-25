@@ -1,6 +1,6 @@
-import { Chess, castlingSide, normalizeMove } from 'chessops/chess';
-import { parseFen } from 'chessops/fen';
+import { castlingSide, normalizeMove } from 'chessops/chess';
 import { parseUci } from 'chessops/util';
+import { positionFromFen } from './position.js';
 import type { Uci } from './types.js';
 
 /**
@@ -34,11 +34,8 @@ const ALT_CASTLES: Readonly<Record<string, string>> = {
  * wins the puzzle regardless of what the solution says.
  */
 export function checkMove(fen: string, expected: Uci, played: Uci): MoveCheck {
-  const setup = parseFen(fen);
-  if (setup.isErr) return { kind: 'wrong' };
-  const position = Chess.fromSetup(setup.value);
-  if (position.isErr) return { kind: 'wrong' };
-  const pos = position.value;
+  const pos = positionFromFen(fen);
+  if (!pos) return { kind: 'wrong' };
 
   const parsed = parseUci(played);
   if (!parsed) return { kind: 'wrong' };

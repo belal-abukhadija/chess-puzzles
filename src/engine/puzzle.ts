@@ -1,28 +1,15 @@
 import { Result } from '@badrap/result';
-import { Chess, normalizeMove } from 'chessops/chess';
-import { makeFen, parseFen } from 'chessops/fen';
-import { parseUci } from 'chessops/util';
+import { makeFen } from 'chessops/fen';
+import type { Chess } from 'chessops/chess';
+import { playUciOn, positionFromFen } from './position.js';
 import { PuzzleError, PuzzleErrorReason } from './types.js';
 import type { Puzzle, RawPuzzle, Uci } from './types.js';
 
-/**
- * Play a UCI move on `pos`, mutating it, and fail loudly if the move is not
- * legal.
- *
- * `normalizeMove` is what lets both castling encodings (`e1g1` and `e1h1`)
- * work; never compare or apply castling moves by hand.
- */
+/** Play a move, mutating `pos`, and fail loudly if it is not legal. */
 function playUci(pos: Chess, uci: Uci, puzzleId: string): Result<undefined, PuzzleError> {
-  const parsed = parseUci(uci);
-  if (!parsed) {
-    return Result.err(new PuzzleError(PuzzleErrorReason.BadUci, puzzleId, uci));
-  }
-  const move = normalizeMove(pos, parsed);
-  if (!pos.isLegal(move)) {
-    return Result.err(new PuzzleError(PuzzleErrorReason.IllegalMove, puzzleId, uci));
-  }
-  pos.play(move);
-  return Result.ok(undefined);
+  return playUciOn(pos, uci)
+    ? Result.ok(undefined)
+    : Result.err(new PuzzleError(PuzzleErrorReason.IllegalMove, puzzleId, uci));
 }
 
 /**
@@ -41,15 +28,10 @@ export function normalizePuzzle(raw: RawPuzzle): Result<Puzzle, PuzzleError> {
     );
   }
 
-  const setup = parseFen(raw.fen);
-  if (setup.isErr) {
-    return Result.err(new PuzzleError(PuzzleErrorReason.BadFen, raw.id, setup.error.message));
+  const pos = positionFromFen(raw.fen);
+  if (!pos) {
+    return Result.err(new PuzzleError(PuzzleErrorReason.BadFen, raw.id, raw.fen));
   }
-  const position = Chess.fromSetup(setup.value);
-  if (position.isErr) {
-    return Result.err(new PuzzleError(PuzzleErrorReason.BadFen, raw.id, position.error.message));
-  }
-  const pos = position.value;
 
   const applied = playUci(pos, setupMove, raw.id);
   if (applied.isErr) return Result.err(applied.error);

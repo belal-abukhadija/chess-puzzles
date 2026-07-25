@@ -1,1 +1,1 @@
-{"root":["./src/main.tsx"],"version":"5.9.3"}
+{"root":["./src/main.tsx","./src/engine/position.ts","./src/engine/puzzle.test.ts","./src/engine/puzzle.ts","./src/engine/session.test.ts","./src/engine/session.ts","./src/engine/types.ts","./src/engine/validate.test.ts","./src/engine/validate.ts"],"version":"5.9.3"}
