@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.DS_Store
+*.local
+.env
+.env.*
+!.env.example
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+
+# Raw Lichess download + intermediate pipeline artifacts (large, regenerable)
+.cache/
+scripts/.tmp/
+
+# Generated puzzle shards. Regenerate with `npm run data:build`.
+# The fixture slice under public/data/fixtures/ IS committed (see .gitignore rules below).
+public/data/*
+!public/data/fixtures/
