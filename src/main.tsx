@@ -1,11 +1,13 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { App } from '@/ui/App';
+import '@/styles/global.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root not found');
 
 createRoot(root).render(
   <StrictMode>
-    <p>Chess Puzzles — under construction.</p>
+    <App />
   </StrictMode>,
 );

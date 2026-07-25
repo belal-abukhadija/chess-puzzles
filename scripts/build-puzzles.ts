@@ -97,7 +97,9 @@ async function* sourceBytes(input: string | undefined): AsyncGenerator<Uint8Arra
       let seen = 0;
       for await (const chunk of response.body as AsyncIterable<Uint8Array>) {
         seen += chunk.length;
-        if (!sink.write(chunk)) await new Promise((r) => sink.once('drain', r));
+        if (!sink.write(chunk)) {
+          await new Promise<void>((resolve) => sink.once('drain', () => resolve()));
+        }
         if (total) process.stderr.write(`\r  ${((seen / total) * 100).toFixed(1)}%   `);
       }
       await new Promise<void>((r) => sink.end(r));

@@ -1,0 +1,177 @@
+.training {
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-5);
+  inline-size: 100%;
+  max-inline-size: 1180px;
+  margin-inline: auto;
+  align-items: start;
+  /*
+   * Stacked layout: the board is capped well below the viewport height so the
+   * move status and controls beneath it stay visible without scrolling. A
+   * board you have to scroll past to see whether you were right is useless.
+   */
+  --board-max: 30rem;
+}
+
+@media (min-width: 62rem) {
+  .training {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    gap: var(--space-7);
+    padding-block: var(--space-6);
+    align-items: center;
+    /*
+     * Side by side, the board takes the height the chrome leaves it. The
+     * subtraction covers masthead, colophon, page padding, and the file
+     * coordinates that sit below the board itself — so the page never
+     * scrolls just to show the board.
+     */
+    --board-max: min(44rem, calc(100svh - 15rem));
+  }
+}
+
+.training__board {
+  inline-size: min(100%, var(--board-max));
+  margin-inline: auto;
+}
+
+.training__placeholder {
+  aspect-ratio: 1;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+/* ---- Panel -------------------------------------------------------------- */
+
+.training__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.panel__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-block-end: var(--space-4);
+  border-block-end: 1px solid var(--line);
+}
+
+.panel__turn {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 500;
+  letter-spacing: var(--tracking-tight);
+}
+
+.panel__block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.panel__hint {
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.panel__rating {
+  font-size: var(--step-4);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.panel__status {
+  min-block-size: 1.6em;
+  font-size: var(--step--1);
+  color: var(--ink-dim);
+}
+
+.panel__status[data-kind='wrong'] {
+  color: var(--bad);
+}
+
+.panel__status[data-kind='solved'] {
+  color: var(--good);
+}
+
+/* ---- Controls ----------------------------------------------------------- */
+
+.button {
+  min-block-size: var(--tap);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--step--1);
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.button:hover {
+  border-color: var(--accent);
+}
+
+.button--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+
+.button--primary:hover {
+  background: color-mix(in oklab, var(--accent) 88%, var(--ink));
+}
+
+.segmented {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.segmented__option {
+  flex: 1;
+  min-block-size: var(--tap);
+  padding-inline: var(--space-1);
+  font-size: var(--step--2);
+  color: var(--muted);
+  border-inline-end: 1px solid var(--line);
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.segmented__option:last-child {
+  border-inline-end: none;
+}
+
+.segmented__option[aria-pressed='true'] {
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+
+.segmented__option:hover {
+  color: var(--ink);
+}
+
+/* ---- Themes ------------------------------------------------------------- */
+
+.themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  padding: 0;
+}
+
+.themes__chip {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: var(--step--2);
+  color: var(--ink-dim);
+}

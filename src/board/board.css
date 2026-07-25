@@ -1,0 +1,198 @@
+@import '@lichess-org/chessground/assets/chessground.base.css';
+@import '@lichess-org/chessground/assets/chessground.cburnett.css';
+
+/*
+ * The board is the hero, so it gets the only real depth in the interface:
+ * a recessed edge and, in dark mode, a faint brass rim that reads as light
+ * catching the frame. Everything else in the app stays flat.
+ */
+
+.board {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: 1fr auto;
+  gap: var(--space-2);
+  inline-size: 100%;
+}
+
+.board__frame {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  aspect-ratio: 1;
+  border-radius: var(--radius);
+  background: var(--board-edge);
+  box-shadow:
+    0 0 0 1px var(--line-strong),
+    var(--shadow-2);
+  overflow: hidden;
+}
+
+:root:not([data-theme='light']) .board__frame {
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--accent) 22%, var(--line-strong)),
+    var(--shadow-2);
+}
+
+.board__mount {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* Chessground sizes itself from its container. */
+.board__mount .cg-wrap {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* ---- Squares ------------------------------------------------------------ */
+
+cg-board {
+  background: var(--board-light);
+  background-image: linear-gradient(45deg, transparent 0, transparent 100%);
+}
+
+/*
+ * Chessground paints squares via a background image by default. We draw them
+ * with a conic-gradient tile instead so both themes recolour from tokens with
+ * no image assets at all.
+ */
+cg-board {
+  background-image:
+    conic-gradient(
+      var(--board-dark) 0deg 90deg,
+      var(--board-light) 90deg 180deg,
+      var(--board-dark) 180deg 270deg,
+      var(--board-light) 270deg 360deg
+    );
+  background-size: 25% 25%;
+}
+
+cg-board square.last-move {
+  background: color-mix(in oklab, var(--accent) 38%, transparent);
+}
+
+cg-board square.selected {
+  background: color-mix(in oklab, var(--accent) 48%, transparent);
+}
+
+cg-board square.check {
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in oklab, var(--bad) 85%, transparent) 0%,
+    color-mix(in oklab, var(--bad) 60%, transparent) 42%,
+    transparent 72%
+  );
+}
+
+/*
+ * Move hints are rings rather than filled dots. A ring reads as "you may land
+ * here" without competing with the piece it sits under, and stays legible for
+ * colour-blind users because the cue is shape, not hue.
+ */
+cg-board square.move-dest {
+  background: none;
+}
+
+cg-board square.move-dest::before {
+  content: '';
+  position: absolute;
+  inset: 34%;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--ink) 42%, transparent);
+}
+
+cg-board square.oc.move-dest::before {
+  inset: 4%;
+  background: none;
+  border: 3px solid color-mix(in oklab, var(--ink) 42%, transparent);
+}
+
+/* ---- Coordinates -------------------------------------------------------- */
+
+.board__files,
+.board__ranks {
+  display: grid;
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  color: var(--muted);
+  user-select: none;
+}
+
+.board__files {
+  grid-column: 2;
+  grid-row: 2;
+  grid-template-columns: repeat(8, 1fr);
+  text-align: center;
+}
+
+.board__ranks {
+  grid-column: 1;
+  grid-row: 1;
+  grid-template-rows: repeat(8, 1fr);
+  align-items: center;
+  padding-inline-end: var(--space-1);
+}
+
+/* ---- Promotion ---------------------------------------------------------- */
+
+.promotion {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+}
+
+.promotion__scrim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklab, var(--bg-sunk) 72%, transparent);
+  backdrop-filter: blur(1px);
+}
+
+.promotion__choices {
+  position: absolute;
+  inset-block-start: 0;
+  /* Sit over the file the pawn is promoting on. */
+  inset-inline-start: calc(var(--column) * 12.5%);
+  inline-size: 12.5%;
+  display: grid;
+  background: var(--surface-raised);
+  border-radius: 0 0 var(--radius) var(--radius);
+  box-shadow: var(--shadow-2);
+  overflow: hidden;
+}
+
+.promotion__choice {
+  position: relative;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.promotion__choice:hover,
+.promotion__choice:focus-visible {
+  background: color-mix(in oklab, var(--accent) 25%, transparent);
+}
+
+/*
+ * `.cg-wrap piece` is absolutely positioned for the board; inside the picker
+ * these are ordinary inline elements, so that has to be undone.
+ */
+.promotion__choices piece {
+  position: static;
+  inline-size: 84%;
+  block-size: 84%;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  will-change: auto;
+}
+
+/* ---- Motion ------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  piece.anim {
+    transition: none !important;
+  }
+}

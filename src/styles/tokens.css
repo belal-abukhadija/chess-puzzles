@@ -1,0 +1,152 @@
+/*
+ * Zugzwang — design tokens
+ *
+ * The palette comes from the competitive chess hall rather than the domestic
+ * chess set: green-and-buff vinyl tournament boards, brass clocks, the red
+ * flag that falls on time. That is why the dark theme is green-black rather
+ * than neutral black, and the accent is brass rather than a bright signal
+ * colour — it belongs to the same world as the board.
+ *
+ * Every spatial token is logical (inline/block), never left/right, so Arabic
+ * RTL is correct by construction rather than by a mirrored stylesheet.
+ */
+
+:root {
+  /* ---- Type -------------------------------------------------------------
+   * Mono carries the display role. Chess is a notational game: ratings,
+   * clocks, move lists and engine output are all tabular, so a monospaced
+   * display face is native to the subject rather than a stylistic flourish.
+   * Arabic falls back to IBM Plex Sans Arabic, a sibling of the same
+   * superfamily, so the two scripts share proportions and colour.
+   */
+  --font-display: 'IBM Plex Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
+  --font-body: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', monospace;
+
+  --step--2: clamp(0.69rem, 0.67rem + 0.1vw, 0.75rem);
+  --step--1: clamp(0.83rem, 0.8rem + 0.15vw, 0.9rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.08rem);
+  --step-1: clamp(1.2rem, 1.14rem + 0.3vw, 1.35rem);
+  --step-2: clamp(1.44rem, 1.35rem + 0.45vw, 1.7rem);
+  --step-3: clamp(1.73rem, 1.6rem + 0.65vw, 2.13rem);
+  --step-4: clamp(2.07rem, 1.88rem + 0.95vw, 2.66rem);
+  --step-5: clamp(2.49rem, 2.21rem + 1.4vw, 3.33rem);
+
+  --tracking-tight: -0.03em;
+  --tracking-wide: 0.08em;
+
+  /* ---- Space (1rem base, quarter steps) --------------------------------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  --radius-sm: 3px;
+  --radius: 6px;
+  --radius-lg: 10px;
+
+  --measure: 62ch;
+  --tap: 44px;
+
+  --ease: cubic-bezier(0.2, 0, 0.1, 1);
+  --dur-fast: 110ms;
+  --dur: 200ms;
+  --dur-slow: 380ms;
+}
+
+/* ---- Dark: the hall at night (default) ---------------------------------- */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0b1210;
+  --bg-sunk: #070d0b;
+  --surface: #131c19;
+  --surface-raised: #1b2622;
+  --line: #263330;
+  --line-strong: #35443f;
+
+  --ink: #e6ede8;
+  --ink-dim: #a8b5ae;
+  --muted: #74847d;
+
+  /* Brass, from the clock casing. Warm against the green ground. */
+  --accent: #e8a33d;
+  --accent-ink: #2a1c05;
+  --accent-dim: #8a6224;
+
+  --good: #7ec39b;
+  --bad: #e2645a;
+
+  --board-dark: #55736a;
+  --board-light: #d9d8c4;
+  --board-edge: #0d1614;
+
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 8px 28px -8px rgb(0 0 0 / 0.6);
+}
+
+/* ---- Light: the hall by day --------------------------------------------- */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #eceee7;
+  --bg-sunk: #e2e5dc;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --line: #d5d8cf;
+  --line-strong: #b9bdb2;
+
+  --ink: #16211d;
+  --ink-dim: #3d4a45;
+  --muted: #66736c;
+
+  --accent: #9a5b12;
+  --accent-ink: #fff6e8;
+  --accent-dim: #c98b3a;
+
+  --good: #2f7550;
+  --bad: #b23b32;
+
+  --board-dark: #6f8d7f;
+  --board-light: #e8e6d5;
+  --board-edge: #c3c6bc;
+
+  --shadow-1: 0 1px 2px rgb(20 30 26 / 0.08);
+  --shadow-2: 0 8px 28px -10px rgb(20 30 26 / 0.22);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+
+    --bg: #eceee7;
+    --bg-sunk: #e2e5dc;
+    --surface: #ffffff;
+    --surface-raised: #ffffff;
+    --line: #d5d8cf;
+    --line-strong: #b9bdb2;
+
+    --ink: #16211d;
+    --ink-dim: #3d4a45;
+    --muted: #66736c;
+
+    --accent: #9a5b12;
+    --accent-ink: #fff6e8;
+    --accent-dim: #c98b3a;
+
+    --good: #2f7550;
+    --bad: #b23b32;
+
+    --board-dark: #6f8d7f;
+    --board-light: #e8e6d5;
+    --board-edge: #c3c6bc;
+
+    --shadow-1: 0 1px 2px rgb(20 30 26 / 0.08);
+    --shadow-2: 0 8px 28px -10px rgb(20 30 26 / 0.22);
+  }
+}
