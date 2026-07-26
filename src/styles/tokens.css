@@ -103,8 +103,10 @@
   --line-strong: rgba(255, 255, 255, 0.16);
 
   --ink: #f2f0ec;
-  --ink-dim: rgba(242, 240, 236, 0.72);
-  --muted: rgba(242, 240, 236, 0.46);
+  --ink-dim: rgba(242, 240, 236, 0.78);
+  /* 0.46 composited to only 4.0:1 against the card. Small labels are still
+     text, so they have to clear 4.5:1. */
+  --muted: rgba(242, 240, 236, 0.58);
 
   --accent: #8ac44f;
   --accent-deep: #6da53a;
@@ -112,7 +114,8 @@
   --accent-soft: rgba(138, 196, 79, 0.16);
 
   --warn: #e9a23b;
-  --bad: #e0574b;
+  /* Lightened from #e0574b, which reached only 4.37:1 on the card. */
+  --bad: #e56458;
   --good: #8ac44f;
 
   --shadow-1: 0 1px 2px rgb(0 0 0 / 0.35);
@@ -123,26 +126,43 @@
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --bg: #f4f3f0;
-  --bg-sunk: #e6e4df;
-  --surface: #ffffff;
-  --surface-2: #edebe6;
-  --surface-hover: rgba(0, 0, 0, 0.05);
-  --line: rgba(0, 0, 0, 0.1);
-  --line-strong: rgba(0, 0, 0, 0.2);
+  /*
+   * Warm paper, not paper-white. Cards were pure #fff on a near-white page,
+   * which glares and leaves the surfaces too close in value to tell apart.
+   * Everything is dropped a few steps and warmed slightly, so the board — the
+   * brightest thing left — reads as the subject rather than competing with the
+   * chrome around it.
+   */
+  --bg: #e9e7e1;
+  --bg-sunk: #dbd8d0;
+  --surface: #f5f3ee;
+  --surface-2: #e2dfd8;
+  --surface-hover: rgba(0, 0, 0, 0.06);
+  /* Borders carry a little more weight now that surfaces sit closer together. */
+  --line: rgba(0, 0, 0, 0.12);
+  --line-strong: rgba(0, 0, 0, 0.22);
 
   --ink: #21201d;
-  --ink-dim: rgba(33, 32, 29, 0.72);
-  --muted: rgba(33, 32, 29, 0.5);
+  --ink-dim: rgba(33, 32, 29, 0.78);
+  /* Same reason as the dark theme: 0.52 composited to 3.3:1, which fails.
+     0.67 rather than 0.64 so it also clears against --surface-2, the darker
+     card used by segmented controls and chips. */
+  --muted: rgba(33, 32, 29, 0.67);
 
-  --accent: #5d9948;
-  --accent-deep: #4a7c39;
+  /*
+   * Darker than the dark theme's green: this one sits under white button text,
+   * and the lighter #5d9948 only reached 3.4:1 against it, short of the 4.5:1
+   * needed for body-sized text. #4a7c39 clears it at 4.9:1.
+   */
+  --accent: #45753b;
+  --accent-deep: #375e30;
   --accent-ink: #ffffff;
-  --accent-soft: rgba(93, 153, 72, 0.14);
+  --accent-soft: rgba(69, 117, 59, 0.15);
 
   --warn: #b5761c;
   --bad: #c2402f;
-  --good: #4a7c39;
+  /* Same green as --accent: it is read as text in the rating delta. */
+  --good: #45753b;
 
   --shadow-1: 0 1px 2px rgb(20 20 18 / 0.09);
   --shadow-2: 0 10px 30px -14px rgb(20 20 18 / 0.28);
