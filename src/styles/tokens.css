@@ -1,11 +1,11 @@
 /*
  * Zugzwang — design tokens
  *
- * The palette comes from the competitive chess hall rather than the domestic
- * chess set: green-and-buff vinyl tournament boards, brass clocks, the red
- * flag that falls on time. That is why the dark theme is green-black rather
- * than neutral black, and the accent is brass rather than a bright signal
- * colour — it belongs to the same world as the board.
+ * The palette sits in the same family as Chess.com: a warm charcoal shell so
+ * the board is the only bright thing on screen, one confident green for
+ * anything actionable, and yellow for "this is the move that just happened".
+ * Values are our own, sampled from that family and then shifted, so it reads
+ * as familiar rather than borrowed.
  *
  * Every spatial token is logical (inline/block), never left/right, so Arabic
  * RTL is correct by construction rather than by a mirrored stylesheet.
@@ -13,29 +13,28 @@
 
 :root {
   /* ---- Type -------------------------------------------------------------
-   * Mono carries the display role. Chess is a notational game: ratings,
-   * clocks, move lists and engine output are all tabular, so a monospaced
-   * display face is native to the subject rather than a stylistic flourish.
-   * Arabic falls back to IBM Plex Sans Arabic, a sibling of the same
-   * superfamily, so the two scripts share proportions and colour.
+   * Sans carries the interface. Mono is reserved for figures and notation,
+   * where digits must line up in a column and a move must read as data.
+   * Arabic uses IBM Plex Sans Arabic, a sibling of the same superfamily, so
+   * the two scripts share proportions and colour.
    */
-  --font-display: 'IBM Plex Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
   --font-body: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-display: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', monospace;
 
-  --step--2: clamp(0.69rem, 0.67rem + 0.1vw, 0.75rem);
-  --step--1: clamp(0.83rem, 0.8rem + 0.15vw, 0.9rem);
-  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.08rem);
-  --step-1: clamp(1.2rem, 1.14rem + 0.3vw, 1.35rem);
-  --step-2: clamp(1.44rem, 1.35rem + 0.45vw, 1.7rem);
-  --step-3: clamp(1.73rem, 1.6rem + 0.65vw, 2.13rem);
-  --step-4: clamp(2.07rem, 1.88rem + 0.95vw, 2.66rem);
-  --step-5: clamp(2.49rem, 2.21rem + 1.4vw, 3.33rem);
+  --step--2: clamp(0.72rem, 0.7rem + 0.1vw, 0.78rem);
+  --step--1: clamp(0.84rem, 0.81rem + 0.15vw, 0.92rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.06rem);
+  --step-1: clamp(1.18rem, 1.12rem + 0.3vw, 1.32rem);
+  --step-2: clamp(1.4rem, 1.31rem + 0.45vw, 1.65rem);
+  --step-3: clamp(1.7rem, 1.56rem + 0.66vw, 2.1rem);
+  --step-4: clamp(2.05rem, 1.84rem + 1vw, 2.7rem);
+  --step-5: clamp(2.5rem, 2.16rem + 1.6vw, 3.6rem);
 
-  --tracking-tight: -0.03em;
-  --tracking-wide: 0.08em;
+  --tracking-tight: -0.02em;
+  --tracking-wide: 0.06em;
 
-  /* ---- Space (1rem base, quarter steps) --------------------------------- */
+  /* ---- Space ------------------------------------------------------------- */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -45,108 +44,148 @@
   --space-7: 3rem;
   --space-8: 4rem;
 
-  --radius-sm: 3px;
-  --radius: 6px;
-  --radius-lg: 10px;
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
 
   --measure: 62ch;
-  --tap: 44px;
+  /* Research on one-handed phone use puts the comfortable minimum at 48px. */
+  --tap: 48px;
 
   --ease: cubic-bezier(0.2, 0, 0.1, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-fast: 110ms;
   --dur: 200ms;
-  --dur-slow: 380ms;
+  --dur-slow: 360ms;
+
+  /*
+   * Board themes are declared as standalone tokens rather than only inside
+   * their `[data-board]` rule, so a swatch in the settings sheet can show a
+   * theme it is not currently wearing.
+   */
+  --bt-green-light: #ebecd0;
+  --bt-green-dark: #779556;
+  --bt-wood-light: #f0d9b5;
+  --bt-wood-dark: #b58863;
+  --bt-slate-light: #e8eaef;
+  --bt-slate-dark: #6f7c93;
+  --bt-ink-light: #d8d8d4;
+  --bt-ink-dark: #4a4a48;
+  --bt-sand-light: #efe2c8;
+  --bt-sand-dark: #a98b63;
+
+  /* Active board, overridden per board theme below. */
+  --board-light: var(--bt-green-light);
+  --board-dark: var(--bt-green-dark);
+  --board-edge: rgba(0, 0, 0, 0.35);
+
+  /* Board overlays are shared across themes so highlights read consistently. */
+  --sq-select: rgba(255, 214, 0, 0.52);
+  --sq-hint: rgba(13, 170, 165, 0.55);
+  --sq-good: rgba(138, 196, 79, 0.6);
+  --sq-bad: rgba(224, 87, 75, 0.62);
+  --sq-dest: rgba(0, 0, 0, 0.22);
+  --sq-dest-on-dark: rgba(255, 255, 255, 0.28);
 }
 
-/* ---- Dark: the hall at night (default) ---------------------------------- */
+/* ---- Dark shell (default) ------------------------------------------------ */
 :root,
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --bg: #0b1210;
-  --bg-sunk: #070d0b;
-  --surface: #131c19;
-  --surface-raised: #1b2622;
-  --line: #263330;
-  --line-strong: #35443f;
+  --bg: #2b2926;
+  --bg-sunk: #1c1b19;
+  --surface: #21201d;
+  --surface-2: #3a3733;
+  --surface-hover: rgba(255, 255, 255, 0.07);
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.16);
 
-  --ink: #e6ede8;
-  --ink-dim: #a8b5ae;
-  --muted: #74847d;
+  --ink: #f2f0ec;
+  --ink-dim: rgba(242, 240, 236, 0.72);
+  --muted: rgba(242, 240, 236, 0.46);
 
-  /* Brass, from the clock casing. Warm against the green ground. */
-  --accent: #e8a33d;
-  --accent-ink: #2a1c05;
-  --accent-dim: #8a6224;
+  --accent: #8ac44f;
+  --accent-deep: #6da53a;
+  --accent-ink: #14240b;
+  --accent-soft: rgba(138, 196, 79, 0.16);
 
-  --good: #7ec39b;
-  --bad: #e2645a;
+  --warn: #e9a23b;
+  --bad: #e0574b;
+  --good: #8ac44f;
 
-  --board-dark: #55736a;
-  --board-light: #d9d8c4;
-  --board-edge: #0d1614;
-
-  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow-2: 0 8px 28px -8px rgb(0 0 0 / 0.6);
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-2: 0 10px 30px -12px rgb(0 0 0 / 0.7);
 }
 
-/* ---- Light: the hall by day --------------------------------------------- */
+/* ---- Light shell --------------------------------------------------------- */
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --bg: #eceee7;
-  --bg-sunk: #e2e5dc;
+  --bg: #f4f3f0;
+  --bg-sunk: #e6e4df;
   --surface: #ffffff;
-  --surface-raised: #ffffff;
-  --line: #d5d8cf;
-  --line-strong: #b9bdb2;
+  --surface-2: #edebe6;
+  --surface-hover: rgba(0, 0, 0, 0.05);
+  --line: rgba(0, 0, 0, 0.1);
+  --line-strong: rgba(0, 0, 0, 0.2);
 
-  --ink: #16211d;
-  --ink-dim: #3d4a45;
-  --muted: #66736c;
+  --ink: #21201d;
+  --ink-dim: rgba(33, 32, 29, 0.72);
+  --muted: rgba(33, 32, 29, 0.5);
 
-  --accent: #9a5b12;
-  --accent-ink: #fff6e8;
-  --accent-dim: #c98b3a;
+  --accent: #5d9948;
+  --accent-deep: #4a7c39;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(93, 153, 72, 0.14);
 
-  --good: #2f7550;
-  --bad: #b23b32;
+  --warn: #b5761c;
+  --bad: #c2402f;
+  --good: #4a7c39;
 
-  --board-dark: #6f8d7f;
-  --board-light: #e8e6d5;
-  --board-edge: #c3c6bc;
-
-  --shadow-1: 0 1px 2px rgb(20 30 26 / 0.08);
-  --shadow-2: 0 8px 28px -10px rgb(20 30 26 / 0.22);
+  --shadow-1: 0 1px 2px rgb(20 20 18 / 0.09);
+  --shadow-2: 0 10px 30px -14px rgb(20 20 18 / 0.28);
 }
 
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]) {
-    color-scheme: light;
+/* ---- Board themes -------------------------------------------------------- */
+/* Drawn purely from tokens, so a theme costs two colours and no image assets. */
 
-    --bg: #eceee7;
-    --bg-sunk: #e2e5dc;
-    --surface: #ffffff;
-    --surface-raised: #ffffff;
-    --line: #d5d8cf;
-    --line-strong: #b9bdb2;
+/* Applies to <html> for the live board, and to a swatch for a preview. */
+[data-board='green'] {
+  --board-light: var(--bt-green-light);
+  --board-dark: var(--bt-green-dark);
+}
 
-    --ink: #16211d;
-    --ink-dim: #3d4a45;
-    --muted: #66736c;
+[data-board='wood'] {
+  --board-light: var(--bt-wood-light);
+  --board-dark: var(--bt-wood-dark);
+}
 
-    --accent: #9a5b12;
-    --accent-ink: #fff6e8;
-    --accent-dim: #c98b3a;
+[data-board='slate'] {
+  --board-light: var(--bt-slate-light);
+  --board-dark: var(--bt-slate-dark);
+}
 
-    --good: #2f7550;
-    --bad: #b23b32;
+[data-board='ink'] {
+  --board-light: var(--bt-ink-light);
+  --board-dark: var(--bt-ink-dark);
+}
 
-    --board-dark: #6f8d7f;
-    --board-light: #e8e6d5;
-    --board-edge: #c3c6bc;
+[data-board='sand'] {
+  --board-light: var(--bt-sand-light);
+  --board-dark: var(--bt-sand-dark);
+}
 
-    --shadow-1: 0 1px 2px rgb(20 30 26 / 0.08);
-    --shadow-2: 0 8px 28px -10px rgb(20 30 26 / 0.22);
-  }
+/* ---- Motion -------------------------------------------------------------- */
+:root[data-motion='none'] {
+  --dur-fast: 0ms;
+  --dur: 0ms;
+  --dur-slow: 0ms;
+}
+
+:root[data-motion='fast'] {
+  --dur-fast: 70ms;
+  --dur: 120ms;
+  --dur-slow: 200ms;
 }

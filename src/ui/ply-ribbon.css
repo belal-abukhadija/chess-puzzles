@@ -1,6 +1,7 @@
 .ply {
   display: flex;
-  gap: 3px;
+  flex: 1;
+  gap: 4px;
   list-style: none;
   padding: 0;
   margin: 0;
@@ -8,31 +9,36 @@
 
 .ply__cell {
   position: relative;
-  inline-size: var(--space-5);
-  block-size: var(--space-2);
-  border-radius: 1px;
-  background: var(--line);
-  transition:
-    background var(--dur) var(--ease),
-    transform var(--dur) var(--ease);
+  flex: 1;
+  min-inline-size: 0;
+  block-size: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-sunk);
+  transition: background var(--dur) var(--ease);
 }
 
 .ply__cell[data-state='done'] {
   background: var(--accent);
 }
 
+/*
+ * The move in progress is marked with a dot, not filled or outlined. Filling it
+ * made a one-move puzzle look finished before it had started, and an outline on
+ * a 10px track is too close to a fill to tell apart at a glance.
+ */
 .ply__cell[data-state='current'] {
-  background: color-mix(in oklab, var(--accent) 34%, var(--line));
+  background: var(--bg-sunk);
 }
 
-/* The cell you are on lifts slightly — a quiet "you are here". */
 .ply__cell[data-state='current']::after {
   content: '';
   position: absolute;
-  inset-inline: 0;
-  inset-block-end: -5px;
-  block-size: 2px;
-  background: var(--accent);
+  inset-block: 0;
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  inline-size: 10px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 60%, transparent);
 }
 
 .ply__cell[data-wrong] {

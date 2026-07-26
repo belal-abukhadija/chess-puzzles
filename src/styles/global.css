@@ -75,9 +75,14 @@ h3 {
   text-wrap: balance;
 }
 
-/* Numerals must not jitter as ratings and clocks tick. */
+/*
+ * Numerals must not jitter as ratings and counters tick.
+ *
+ * Deliberately does not change the typeface: a large rating set in mono reads
+ * as console output rather than as a headline figure. Tabular figures in the
+ * body sans give the alignment without the costume.
+ */
 .tabular {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1;
 }

@@ -17,8 +17,14 @@ export interface BoardProps {
   orientation: Color;
   /** Squares to highlight as the move that just happened. */
   lastMove?: readonly [Uci] | undefined;
+  /** Squares a hint is pointing at, e.g. the piece that should move. */
+  hintSquares?: readonly string[] | undefined;
   /** False while the opponent is replying or the puzzle is over. */
   interactive: boolean;
+  /** Hide file and rank labels. */
+  showCoordinates?: boolean;
+  /** Active piece set, so the promotion picker matches the board. */
+  pieceSet: string;
   onMove: (uci: Uci) => void;
 }
 
@@ -32,7 +38,16 @@ const lastMoveKeys = (uci: Uci | undefined): Key[] | undefined => {
   return [uci.slice(0, 2) as Key, uci.slice(2, 4) as Key];
 };
 
-export function Board({ fen, orientation, lastMove, interactive, onMove }: BoardProps) {
+export function Board({
+  fen,
+  orientation,
+  lastMove,
+  hintSquares,
+  interactive,
+  showCoordinates = true,
+  pieceSet,
+  onMove,
+}: BoardProps) {
   const mount = useRef<HTMLDivElement>(null);
   const api = useRef<CgApi>(null);
   const [promotion, setPromotion] = useState<PendingPromotion | undefined>();
@@ -137,6 +152,11 @@ export function Board({ fen, orientation, lastMove, interactive, onMove }: Board
     const canMove = interactive && turn === orientation && !promotion;
     const highlight = lastMoveKeys(lastMove?.[0]);
 
+    // Hints ride on chessground's custom square classes, so they paint under
+    // the pieces exactly like the last-move highlight rather than as an overlay.
+    const custom = new Map<Key, string>();
+    for (const square of hintSquares ?? []) custom.set(square as Key, 'hint');
+
     /*
      * Interactivity is expressed through `movable.color` and `dests`, never
      * through `viewOnly`.
@@ -157,6 +177,7 @@ export function Board({ fen, orientation, lastMove, interactive, onMove }: Board
       orientation,
       turnColor: turn,
       check: position.isCheck() ? turn : false,
+      highlight: { lastMove: true, check: true, custom },
       ...(highlight ? { lastMove: highlight } : {}),
       movable: {
         free: false,
@@ -165,7 +186,7 @@ export function Board({ fen, orientation, lastMove, interactive, onMove }: Board
         ...(canMove ? { color: orientation } : {}),
       },
     });
-  }, [fen, orientation, lastMove, interactive, position, promotion]);
+  }, [fen, orientation, lastMove, hintSquares, interactive, position, promotion]);
 
   const promotionColor = position?.turn ?? orientation;
 
@@ -178,12 +199,13 @@ export function Board({ fen, orientation, lastMove, interactive, onMove }: Board
             color={promotionColor}
             file={promotion.to[0] ?? 'a'}
             orientation={orientation}
+            pieceSet={pieceSet}
             onChoose={choosePromotion}
             onCancel={cancelPromotion}
           />
         )}
       </div>
-      <BoardCoordinates orientation={orientation} />
+      {showCoordinates && <BoardCoordinates orientation={orientation} />}
     </div>
   );
 }

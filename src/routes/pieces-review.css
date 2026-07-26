@@ -1,0 +1,112 @@
+.review {
+  max-inline-size: 1000px;
+  margin-inline: auto;
+  padding: var(--space-6) var(--space-5) var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+}
+
+.review__head h1 {
+  font-size: var(--step-3);
+}
+
+.review__head p {
+  color: var(--ink-dim);
+  margin-block-start: var(--space-2);
+}
+
+.review__boards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-4);
+}
+
+.review__board {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--tap);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink-dim);
+  font-size: var(--step--1);
+}
+
+.review__board[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.review__swatch {
+  inline-size: 22px;
+  block-size: 22px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--board-light) 0 50%, var(--board-dark) 50% 100%);
+}
+
+.review__set h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  font-size: var(--step-1);
+}
+
+.review__badge {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.review__badge--warn {
+  background: color-mix(in srgb, var(--bad) 18%, transparent);
+  color: var(--bad);
+}
+
+.review__desc {
+  color: var(--muted);
+  font-size: var(--step--1);
+  margin-block: var(--space-2) var(--space-4);
+}
+
+.review__row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0;
+  margin-block-end: var(--space-3);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+/* Alternating squares, so each piece is judged on both board colours. */
+.review__cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  aspect-ratio: 1;
+  justify-content: center;
+  background: var(--board-light);
+}
+
+.review__cell[data-shade='1'] {
+  background: var(--board-dark);
+}
+
+.review__cell img {
+  inline-size: 82%;
+  block-size: auto;
+}
+
+.review__label {
+  font-size: var(--step--2);
+  color: rgb(0 0 0 / 0.55);
+}

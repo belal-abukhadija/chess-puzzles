@@ -17,6 +17,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "data:build": "tsx scripts/build-puzzles.ts",
+    "pieces:build": "tsx scripts/build-pieces.ts",
     "e2e": "playwright test"
   },
   "dependencies": {

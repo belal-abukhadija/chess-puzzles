@@ -1,8 +1,19 @@
+import { useState } from 'react';
 import { Training } from '@/modes/training/Training';
-import { ThemeToggle } from './ThemeToggle';
+import { PiecesReview } from '@/routes/PiecesReview';
+import { useSettings } from '@/store/useSettings';
+import { IconButton } from './primitives';
+import { SettingsSheet } from './SettingsSheet';
 import './app.css';
 
 export function App() {
+  const { settings, update } = useSettings();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  // Full routing arrives with the other modes; until then a path check keeps
+  // the piece review reachable without pulling in a router.
+  if (window.location.pathname === '/pieces') return <PiecesReview />;
+
   return (
     <div className="app">
       <a className="skip-link" href="#main">
@@ -12,32 +23,42 @@ export function App() {
       <header className="masthead">
         <a className="wordmark" href="/" aria-label="Zugzwang, home">
           {/*
-            The name is a chess term for the position where every legal move
-            makes things worse. The mark keeps the Latin spelling in both
+            The name is the chess term for a position where every legal move
+            makes things worse. The mark stays in Latin script in both
             languages: transliterating it into Arabic produces something long
-            and unpronounceable, and brand names are conventionally left in
-            their own script.
+            and unpronounceable, and brand names conventionally keep their own
+            script.
           */}
           zugzwang
           <span className="wordmark__mark" aria-hidden="true" />
         </a>
 
+        <nav className="masthead__nav" aria-label="Modes">
+          <span className="masthead__tab" aria-current="page">
+            Train
+          </span>
+        </nav>
+
         <div className="masthead__actions">
-          <ThemeToggle />
+          <IconButton
+            label="Settings"
+            onClick={() => setSettingsOpen(true)}
+            aria-expanded={settingsOpen}
+          >
+            ⚙
+          </IconButton>
         </div>
       </header>
 
-      <Training />
+      <Training settings={settings} />
 
-      <footer className="colophon">
-        <p>
-          Puzzles from the{' '}
-          <a href="https://database.lichess.org/" rel="noreferrer noopener" target="_blank">
-            Lichess open database
-          </a>
-          , public domain. No account, no ads, no tracking.
-        </p>
-      </footer>
+      {settingsOpen && (
+        <SettingsSheet
+          settings={settings}
+          update={update}
+          onClose={() => setSettingsOpen(false)}
+        />
+      )}
     </div>
   );
 }

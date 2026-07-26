@@ -1,1 +1,1 @@
-{"root":["./scripts/build-puzzles.ts","./vite.config.ts","./playwright.config.ts"],"version":"5.9.3"}
+{"root":["./scripts/build-pieces.ts","./scripts/build-puzzles.ts","./scripts/pieces/geometry.ts","./vite.config.ts","./playwright.config.ts"],"version":"5.9.3"}

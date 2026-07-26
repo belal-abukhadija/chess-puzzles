@@ -1,0 +1,209 @@
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.sheet__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.55);
+  border: none;
+}
+
+.sheet__panel {
+  position: relative;
+  inline-size: min(100%, 34rem);
+  max-block-size: min(88svh, 46rem);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-start-start-radius: var(--radius-lg);
+  border-start-end-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2);
+  animation: sheet-rise var(--dur-slow) var(--ease-out);
+  /* Clear of the home indicator on phones. */
+  padding-block-end: env(safe-area-inset-bottom);
+}
+
+@keyframes sheet-rise {
+  from {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+
+/* On a wide screen the sheet reads better centred than glued to the bottom. */
+@media (min-width: 48rem) {
+  .sheet {
+    align-items: center;
+  }
+
+  .sheet__panel {
+    border-radius: var(--radius-lg);
+  }
+}
+
+.sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+  border-block-end: 1px solid var(--line);
+}
+
+.sheet__head h2 {
+  font-size: var(--step-1);
+}
+
+.sheet__close {
+  inline-size: var(--tap);
+  block-size: var(--tap);
+  border-radius: var(--radius);
+  color: var(--ink-dim);
+}
+
+.sheet__close:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+.sheet__body {
+  overflow-y: auto;
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.sheet__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sheet__group h3 {
+  font-size: var(--step--2);
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+:root[lang='ar'] .sheet__group h3 {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* ---- Piece options ------------------------------------------------------- */
+
+.sheet__pieces {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.piece-option {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  gap: var(--space-1) var(--space-4);
+  align-items: center;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  text-align: start;
+  transition: border-color var(--dur-fast) var(--ease);
+}
+
+.piece-option:hover {
+  border-color: var(--line-strong);
+}
+
+.piece-option[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.piece-option__preview {
+  grid-row: span 2;
+  display: flex;
+}
+
+.piece-option__square {
+  position: relative;
+  inline-size: 44px;
+  block-size: 44px;
+  display: grid;
+  place-items: center;
+}
+
+.piece-option__square:first-child {
+  background: var(--board-light);
+  border-start-start-radius: var(--radius-sm);
+  border-end-start-radius: var(--radius-sm);
+}
+
+.piece-option__square:last-child {
+  background: var(--board-dark);
+  border-start-end-radius: var(--radius-sm);
+  border-end-end-radius: var(--radius-sm);
+}
+
+.piece-option__square img {
+  inline-size: 90%;
+  block-size: 90%;
+}
+
+.piece-option__name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.piece-option__desc {
+  font-size: var(--step--2);
+  color: var(--muted);
+}
+
+/* ---- Board options ------------------------------------------------------- */
+
+.sheet__boards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.board-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--tap);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-size: var(--step--1);
+  color: var(--ink-dim);
+}
+
+.board-option[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.board-option__swatch {
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: var(--radius-sm);
+  /* Two squares of the theme it represents. */
+  background:
+    linear-gradient(135deg, var(--board-light) 0 50%, var(--board-dark) 50% 100%);
+}

@@ -10,6 +10,7 @@ dist/
 test-results/
 playwright-report/
 blob-report/
+shots/
 
 # Raw Lichess download + intermediate pipeline artifacts (large, regenerable)
 .cache/

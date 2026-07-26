@@ -1,0 +1,53 @@
+.moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-block-size: 9rem;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+}
+
+.moves__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.moves__number {
+  color: var(--muted);
+  font-size: var(--step--2);
+}
+
+.moves__move {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--ink-dim);
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.moves__move:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+.moves__move[aria-current='step'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.moves__move--empty {
+  color: var(--muted);
+  cursor: default;
+}
+
+.moves__empty {
+  font-size: var(--step--1);
+  color: var(--muted);
+}
