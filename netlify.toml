@@ -1,0 +1,33 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # package.json requires >=20; pin so Netlify does not pick an older default.
+  NODE_VERSION = "20"
+
+# Single-page app: unknown paths fall through to index.html so /pieces survives
+# a refresh. Netlify serves real files first, so /data/* is unaffected.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Puzzle shards never change without a rebuild, and their names are stable, so
+# cache them hard. This is what keeps repeat visits off the network.
+[[headers]]
+  for = "/data/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+
+# Vite fingerprints these, so they can be cached forever.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
