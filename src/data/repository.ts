@@ -17,22 +17,45 @@ async function getJson<T>(url: string): Promise<T> {
   return (await response.json()) as T;
 }
 
+/**
+ * Cache a request, but only while it is pending or fulfilled.
+ *
+ * A rejected promise left in the cache is permanent: every later call gets the
+ * same failure back, so one dropped connection would brick the app for the
+ * rest of the session. Dropping the entry on rejection makes a retry a retry.
+ */
+function cached<K, T>(store: Map<K, Promise<T>>, key: K, fetcher: () => Promise<T>): Promise<T> {
+  let entry = store.get(key);
+  if (!entry) {
+    entry = fetcher();
+    store.set(key, entry);
+    entry.catch(() => {
+      if (store.get(key) === entry) store.delete(key);
+    });
+  }
+  return entry;
+}
+
 export function loadManifest(): Promise<Manifest> {
-  manifestPromise ??= getJson<Manifest>(`${BASE}/manifest.json`);
+  if (!manifestPromise) {
+    const pending = getJson<Manifest>(`${BASE}/manifest.json`);
+    manifestPromise = pending;
+    pending.catch(() => {
+      if (manifestPromise === pending) manifestPromise = undefined;
+    });
+  }
   return manifestPromise;
 }
 
 function loadChunk(index: number): Promise<readonly PuzzleRecord[]> {
-  let chunk = chunkCache.get(index);
-  if (!chunk) {
-    chunk = getJson<PuzzleRecord[]>(`${BASE}/chunks/c${index}.json`);
-    chunkCache.set(index, chunk);
-    // Plain FIFO eviction. Insertion order is roughly access order here, and
-    // an exact LRU is not worth the bookkeeping for two dozen entries.
-    if (chunkCache.size > MAX_CACHED_CHUNKS) {
-      const oldest = chunkCache.keys().next();
-      if (!oldest.done) chunkCache.delete(oldest.value);
-    }
+  const chunk = cached(chunkCache, index, () =>
+    getJson<PuzzleRecord[]>(`${BASE}/chunks/c${index}.json`),
+  );
+  // Plain FIFO eviction. Insertion order is roughly access order here, and
+  // an exact LRU is not worth the bookkeeping for two dozen entries.
+  if (chunkCache.size > MAX_CACHED_CHUNKS) {
+    const oldest = chunkCache.keys().next();
+    if (!oldest.done && oldest.value !== index) chunkCache.delete(oldest.value);
   }
   return chunk;
 }
@@ -42,9 +65,8 @@ function loadChunk(index: number): Promise<readonly PuzzleRecord[]> {
  * caching keeps custom-set filtering cheap.
  */
 export async function loadThemeIndex(themeId: number): Promise<readonly number[]> {
-  let index = themeCache.get(themeId);
-  if (!index) {
-    index = getJson<number[]>(`${BASE}/themes/${themeId}.json`).then((deltas) => {
+  return cached(themeCache, themeId, () =>
+    getJson<number[]>(`${BASE}/themes/${themeId}.json`).then((deltas) => {
       const out: number[] = [];
       let running = 0;
       for (const d of deltas) {
@@ -52,10 +74,8 @@ export async function loadThemeIndex(themeId: number): Promise<readonly number[]
         out.push(running);
       }
       return out;
-    });
-    themeCache.set(themeId, index);
-  }
-  return index;
+    }),
+  );
 }
 
 export async function loadOpeningIndex(openingId: number): Promise<readonly number[]> {

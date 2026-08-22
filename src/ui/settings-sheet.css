@@ -207,3 +207,38 @@
   background:
     linear-gradient(135deg, var(--board-light) 0 50%, var(--board-dark) 50% 100%);
 }
+
+/* ---- Keyboard shortcuts -------------------------------------------------- */
+
+.shortcuts {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.shortcuts__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.shortcuts__row dd {
+  margin: 0;
+  color: var(--ink-dim);
+  text-align: end;
+}
+
+.shortcuts kbd {
+  display: inline-block;
+  min-inline-size: 2ch;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm, 4px);
+  margin-inline-end: 4px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.85em;
+}

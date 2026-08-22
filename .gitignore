@@ -20,3 +20,7 @@ scripts/.tmp/
 # the shards were generated at build time every deploy would re-download 302 MB
 # from Lichess and reprocess 6M rows. Committing them makes deploys a static
 # upload. Regenerate with `npm run data:build`.
+
+# TypeScript incremental build state. Machine-local and rewritten by every
+# `tsc -b`, so tracking it means a spurious diff after each build.
+*.tsbuildinfo

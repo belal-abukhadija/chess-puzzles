@@ -13,7 +13,7 @@ import './board.css';
 
 export interface BoardProps {
   fen: string;
-  /** Which way up the board sits. Always the solver's colour. */
+  /** Which way up the board sits. The solver's colour unless flipped. */
   orientation: Color;
   /** Squares to highlight as the move that just happened. */
   lastMove?: readonly [Uci] | undefined;
@@ -25,6 +25,8 @@ export interface BoardProps {
   showCoordinates?: boolean;
   /** Active piece set, so the promotion picker matches the board. */
   pieceSet: string;
+  /** Motion preference: 'full', 'fast', or 'none'. */
+  motion?: string | undefined;
   onMove: (uci: Uci) => void;
 }
 
@@ -46,6 +48,7 @@ export function Board({
   interactive,
   showCoordinates = true,
   pieceSet,
+  motion = 'full',
   onMove,
 }: BoardProps) {
   const mount = useRef<HTMLDivElement>(null);
@@ -149,7 +152,9 @@ export function Board({
     if (!cg || !position) return;
 
     const turn = position.turn;
-    const canMove = interactive && turn === orientation && !promotion;
+    // Movability follows the side to move, not the orientation: flipping the
+    // board is a viewing choice and must not take the pieces away.
+    const canMove = interactive && !promotion;
     const highlight = lastMoveKeys(lastMove?.[0]);
 
     // Hints ride on chessground's custom square classes, so they paint under
@@ -175,6 +180,9 @@ export function Board({
     cg.set({
       fen,
       orientation,
+      // The motion setting has to reach chessground too: piece travel is
+      // animated in JS, so the CSS duration tokens never touch it.
+      animation: { enabled: motion !== 'none', duration: motion === 'fast' ? 110 : 200 },
       turnColor: turn,
       check: position.isCheck() ? turn : false,
       highlight: { lastMove: true, check: true, custom },
@@ -183,10 +191,10 @@ export function Board({
         free: false,
         showDests: true,
         dests: canMove ? chessgroundDests(position) : new Map(),
-        ...(canMove ? { color: orientation } : {}),
+        ...(canMove ? { color: turn } : {}),
       },
     });
-  }, [fen, orientation, lastMove, hintSquares, interactive, position, promotion]);
+  }, [fen, orientation, lastMove, hintSquares, interactive, position, promotion, motion]);
 
   const promotionColor = position?.turn ?? orientation;
 

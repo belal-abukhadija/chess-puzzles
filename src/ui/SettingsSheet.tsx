@@ -6,6 +6,15 @@ import type { Settings } from '@/store/settings';
 import { Chip, Segmented, Toggle } from './primitives';
 import './settings-sheet.css';
 
+const SHORTCUTS: readonly [readonly string[], string][] = [
+  [['←', '→'], 'Step through the moves'],
+  [['Home', 'End'], 'Jump to the start or the live position'],
+  [['H'], 'Hint'],
+  [['N'], 'Next puzzle'],
+  [['F'], 'Flip the board'],
+  [['Esc'], 'Close this sheet'],
+];
+
 export interface SettingsSheetProps {
   settings: Settings;
   update: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
@@ -107,6 +116,23 @@ export function SettingsSheet({ settings, update, onClose }: SettingsSheetProps)
               onChange={(value) => update('motion', value)}
               options={MOTION_LEVELS.map((m) => ({ value: m.id, label: m.name }))}
             />
+          </section>
+
+          <section className="sheet__group">
+            <h3>Keyboard</h3>
+            {/* The shortcuts exist either way; without this nobody finds them. */}
+            <dl className="shortcuts">
+              {SHORTCUTS.map(([keys, what]) => (
+                <div className="shortcuts__row" key={what}>
+                  <dt>
+                    {keys.map((key) => (
+                      <kbd key={key}>{key}</kbd>
+                    ))}
+                  </dt>
+                  <dd>{what}</dd>
+                </div>
+              ))}
+            </dl>
           </section>
 
           <section className="sheet__group">
