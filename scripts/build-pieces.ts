@@ -7,7 +7,7 @@
  * are emitted from it, so a shape is only ever drawn once. Output is committed
  * — Chessground loads pieces as CSS background images, which need real files.
  */
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MONOGRAM_LETTERS, PIECE_CODES, STAUNTON } from './pieces/geometry.js';
@@ -70,46 +70,6 @@ const ROLE_TO_CODE: Readonly<Record<string, PieceCode>> = {
   pawn: 'P',
 };
 
-/**
- * Unpack Chessground's cburnett artwork into files.
- *
- * It ships as base64 data URIs inside a stylesheet, which means it cannot be
- * previewed with a plain <img> or scoped per-element the way our own sets can.
- * Extracting it makes every set uniform — same files, same CSS shape, same
- * preview mechanism — instead of one special case threaded through the cascade.
- *
- * cburnett is GPL-2.0+/CC-BY-SA by Colin M.L. Burnett, compatible with this
- * project's GPL-3.0 and credited in the README.
- */
-async function extractCburnett(): Promise<number> {
-  const css = await readFile(
-    join(ROOT, 'node_modules', '@lichess-org', 'chessground', 'assets', 'chessground.cburnett.css'),
-    'utf8',
-  );
-
-  const dir = join(OUT, 'cburnett');
-  await rm(dir, { recursive: true, force: true });
-  await mkdir(dir, { recursive: true });
-
-  const rule =
-    /piece\.(king|queen|rook|bishop|knight|pawn)\.(white|black)\s*\{\s*background-image:\s*url\('data:image\/svg\+xml;base64,([^']+)'\)/g;
-
-  let written = 0;
-  for (const match of css.matchAll(rule)) {
-    const [, role, colour, base64] = match as unknown as [string, string, string, string];
-    const code = ROLE_TO_CODE[role];
-    if (!code) continue;
-    const side = colour === 'white' ? 'w' : 'b';
-    await writeFile(join(dir, `${side}${code}.svg`), Buffer.from(base64, 'base64'), 'utf8');
-    written++;
-  }
-
-  if (written !== 12) {
-    throw new Error(`Expected 12 cburnett pieces, extracted ${written}`);
-  }
-  return written;
-}
-
 async function main(): Promise<void> {
   let written = 0;
   for (const [name, render] of Object.entries(SETS)) {
@@ -126,10 +86,7 @@ async function main(): Promise<void> {
     process.stdout.write(`  ${name}: 12 pieces\n`);
   }
 
-  written += await extractCburnett();
-  process.stdout.write('  cburnett: 12 pieces (extracted from chessground)\n');
-
-  await writePiecesCss([...Object.keys(SETS), 'cburnett']);
+  await writePiecesCss(Object.keys(SETS));
   process.stdout.write(`Wrote ${written} SVGs and pieces.css to ${OUT}\n`);
 }
 
@@ -153,6 +110,28 @@ async function writePiecesCss(sets: readonly string[]): Promise<void> {
     );
     return `/* ---- ${set} ---- */\n${rules.join('\n')}`;
   });
+
+  /*
+   * A default block carrying no attribute selector, pointing at the first set.
+   *
+   * Without it, an <html> that somehow lacks a valid `data-pieces` would fall
+   * through to whatever artwork Chessground supplies — which carries a cross on
+   * the king and the bishop. This project ships no crossed artwork at all, so
+   * the fallback has to be ours too.
+   */
+  const fallback = sets[0];
+  const base = roles.flatMap(([role, code]) =>
+    (['white', 'black'] as const).map((colour) => {
+      const side = colour === 'white' ? 'w' : 'b';
+      return (
+        `.cg-wrap piece.${role}.${colour} {\n` +
+        `  background-image: url('./pieces/${fallback}/${side}${code}.svg');\n}`
+      );
+    }),
+  );
+  blocks.unshift(
+    `/* ---- default (no data-pieces set) ---- */\n${base.join('\n')}`,
+  );
 
   const header =
     '/*\n' +

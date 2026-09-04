@@ -51,9 +51,7 @@ export function PiecesReview() {
         <section key={set.id} className="review__set">
           <h2>
             {set.name}
-            <span className={set.crossFree ? 'review__badge' : 'review__badge review__badge--warn'}>
-              {set.crossFree ? 'drawn here · cross-free' : 'third-party · has a cross'}
-            </span>
+            <span className="review__badge">drawn here · cross-free</span>
           </h2>
           <p className="review__desc">{set.description}</p>
 

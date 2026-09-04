@@ -41,9 +41,11 @@ rather than by inspection: the sets are drawn by this project, from geometry in
   the king instead of a cross, and a mitre with no cruciform slit on the bishop.
 - **Monogram** — each piece as its letter. Clearest at small sizes.
 
-The stock Lichess artwork (`cburnett`) is also registered, clearly labelled, so
-the replacement can be compared against it. It carries a cross on both the king
-and the bishop and is not intended to stay.
+No third-party piece artwork ships with this project. Chessground's own piece
+stylesheet is deliberately not imported, because the artwork it embeds carries a
+cross on the king and the bishop. `pieces.css` supplies every piece, including a
+default for when no set is selected, so there is no path by which crossed
+artwork can reach the board.
 
 ## Architecture
 

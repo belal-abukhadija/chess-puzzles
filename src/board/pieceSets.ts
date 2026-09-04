@@ -9,8 +9,6 @@ export interface PieceSet {
   readonly id: string;
   readonly name: string;
   readonly description: string;
-  /** True only for sets whose artwork we drew and have verified. */
-  readonly crossFree: boolean;
 }
 
 export const PIECE_SETS: readonly PieceSet[] = [
@@ -18,19 +16,11 @@ export const PIECE_SETS: readonly PieceSet[] = [
     id: 'staunton',
     name: 'Staunton',
     description: 'Familiar tournament shapes, with a rounded finial on the king.',
-    crossFree: true,
   },
   {
     id: 'monogram',
     name: 'Monogram',
     description: 'Each piece as its letter. Clearest at small sizes.',
-    crossFree: true,
-  },
-  {
-    id: 'cburnett',
-    name: 'Classic (Lichess)',
-    description: 'The original Lichess artwork. Kept only for comparison.',
-    crossFree: false,
   },
 ];
 

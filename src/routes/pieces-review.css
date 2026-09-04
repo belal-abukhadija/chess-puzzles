@@ -65,10 +65,6 @@
   color: var(--accent);
 }
 
-.review__badge--warn {
-  background: color-mix(in srgb, var(--bad) 18%, transparent);
-  color: var(--bad);
-}
 
 .review__desc {
   color: var(--muted);

@@ -3,7 +3,7 @@ import { PiecePreview } from '@/board/PiecePreview';
 import { PIECE_SETS } from '@/board/pieceSets';
 import { BOARD_THEMES, MOTION_LEVELS } from '@/store/settings';
 import type { Settings } from '@/store/settings';
-import { Chip, Segmented, Toggle } from './primitives';
+import { Segmented, Toggle } from './primitives';
 import './settings-sheet.css';
 
 const SHORTCUTS: readonly [readonly string[], string][] = [
@@ -73,7 +73,6 @@ export function SettingsSheet({ settings, update, onClose }: SettingsSheetProps)
                   </span>
                   <span className="piece-option__name">
                     {set.name}
-                    {!set.crossFree && <Chip tone="bad">has a cross</Chip>}
                   </span>
                   <span className="piece-option__desc">{set.description}</span>
                 </button>

@@ -1,6 +1,10 @@
 @import '@lichess-org/chessground/assets/chessground.base.css';
-/* cburnett supplies the fallback artwork; our own sets override it per set. */
-@import '@lichess-org/chessground/assets/chessground.cburnett.css';
+/*
+ * Deliberately NOT importing Chessground's own piece stylesheet. It embeds
+ * cburnett as base64 data URIs, and that artwork carries a cross on the king
+ * and the bishop. pieces.css supplies every piece, including a default for
+ * when no set is selected, so no third-party artwork ships at all.
+ */
 @import './pieces.css';
 
 /*
